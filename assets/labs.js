@@ -294,33 +294,116 @@
     controls.elements.preset.value=spec.labels[0][0];loadPreset(spec.labels[0][0]);run();
   }
   function mountDrive(host){
-    const box=el("div","method-grid"), form=el("form","panel controls"), charts=el("div","chart-grid"),status=el("p","status");
+    const form=el("form","panel controls drive-controls"), charts=el("div","chart-grid"),status=el("p","status");
     status.setAttribute("role","status");
-    form.innerHTML='<h3>Drive Comparison</h3><div class="control-grid"></div><button data-action="run" class="btn" type="submit">Compare control modes</button><p>Both controllers drive the same 50 hp compressor load. Dashed curves denote IFOC.</p>';
-    const fields=[num("bus","DC-link voltage (V)",350,1400,.1),num("speed","Speed-command scale",.5,1.2,.01),
-      num("load","Compressor torque scale",.4,1.4,.05,true)];
+    form.innerHTML='<div class="control-grid"></div><button data-action="run" class="btn" type="submit">Compare controllers</button>';
+    const fields=[num("bus","DC-link voltage (V)",350,1400,.1),num("speed","Final command (rad/s)",125,250,1),
+      opts("slew","Command slew limit",[[0,"Unrestricted"],[50,"50 rad/s²"],[100,"100 rad/s²"]]),
+      num("load","Compressor torque scale",.4,1.4,.05),num("estimate","Estimated / actual rotor R (%)",50,180,1)];
     for(const f of fields)form.querySelector(".control-grid").append(field(f,"drive"));
-    form.elements.bus.value=910.8;form.elements.speed.value=1;form.elements.load.value=1;
-    box.append(form,charts);host.append(box,status);
+    Object.entries({bus:910.8,speed:200,slew:0,load:1,estimate:100}).forEach(([k,v])=>form.elements[k].value=v);
+    host.append(form,status,charts);
     let list=[];
     function run(){
       if(!form.reportValidity())return;
-      list.forEach(x=>x.dispose()); list=[]; charts.replaceChildren();
-      const z={vdc:Number(form.elements.bus.value),target:Number(form.elements.speed.value),load:Number(form.elements.load.value)};
-      const config={voltage:460,rs:.087,rr:.228,xls:.302,xlr:.302,xm:13.08,inertia:1.331};
-      const v=P.imRun(config,{...z,drive:"vhz",points:1700}).data;
-      const i=P.imRun(config,{...z,drive:"ifoc",points:1700}).data;
+      const {bus,speed,slew,load,estimate}=Object.fromEntries(new FormData(form));
+      const ramp=Number(slew), end=Number(speed), vdc=Number(bus);
+      const reference=t=>ramp===0 ? (t<3 ? 100 : end) : Math.min(100,ramp*t)+Math.min(end-100,ramp*Math.max(0,t-3));
+      const options={vdc,load:Number(load),rotorEstimate:Number(estimate)/100,reference,duration:6,points:1450};
+      let v,i;
+      try{
+        v=P.imRun(P.driveDefaults,{...options,drive:"vhz"}).data;
+        i=P.imRun(P.driveDefaults,{...options,drive:"ifoc"}).data;
+      }catch(error){updateStatus(status,error.message,true);return;}
+      list.forEach(x=>x.dispose());list=[];charts.replaceChildren();
       const s=(label,y,points,color,dash)=>series(label,points,y,color,"t",dash);
       const add=(title,y,ss,more={})=>list.push(V.chart(charts,{title,xLabel:"Time (s)",yLabel:y,series:ss,
-        markers:[{x:.8,label:"Compressor step"},{x:1.6,label:"Speed step"}],...more}));
-      function compare(title,y,key){add(title,y,[s("Scalar V/Hz",key,v,C.teal),s("Indirect FOC",key,i,C.blue,true)]);}
-      compare("Shaft speed","Speed (rpm)","rpm");compare("Electromagnetic torque","Torque (N·m)","torque");
-      add("IFOC current loop","Current (A)",[s("q current","iq",i,C.orange),s("q command","iqStar",i,C.orange,true),s("d current","id",i,C.teal),s("d command","idStar",i,C.teal,true)]);
-      add("V/Hz inverter signal","Voltage (V)",[s("Averaged phase voltage","va",v,C.teal),s("Representative PWM","pwm",v,C.blue,true)],
-        {xRange:[1.625,1.668],caption:"Sampled center-aligned PWM. The plant uses averaged voltage."});
-      updateStatus(status,"Final speed "+fmt(v.at(-1).rpm,0)+" rpm under V/Hz and "+fmt(i.at(-1).rpm,0)+" rpm under IFOC.");
+        markers:[{x:3,label:"Speed step"}],...more}));
+      add("Shaft speed","Speed (rad/s)",[s("Applied command","speedRef",v,C.gray,true),s("Scalar V/Hz","omega",v,C.teal),s("Indirect FOC","omega",i,C.blue,true)]);
+      add("Electromagnetic torque","Torque (N·m)",[s("Scalar V/Hz","torque",v,C.teal),s("Indirect FOC","torque",i,C.blue,true)]);
+      add("IFOC rotor flux","Flux (Wb)",[s("d-axis flux","rotorFluxD",i,C.teal),s("q-axis flux","rotorFluxQ",i,C.orange,true)],
+        {caption:"Ideal orientation puts all rotor flux on the d axis. A rotor resistance error tilts the flux away from it."});
+      const ceiling=[{t:0,v:vdc/Math.sqrt(3)},{t:6,v:vdc/Math.sqrt(3)}];
+      add("IFOC voltage headroom","Voltage (V peak)",[s("Requested","voltageRequest",i,C.orange,true),s("Applied","voltagePeak",i,C.blue),s("Linear SVM limit","v",ceiling,C.gray,true)]);
+      updateStatus(status,"At 6 s, shaft speed is "+fmt(v.at(-1).omega,1)+" rad/s under V/Hz and "+fmt(i.at(-1).omega,1)+" rad/s under IFOC.");
     }
     form.onsubmit=e=>{e.preventDefault();run();};form.onchange=()=>run();run();
+  }
+  function mountSvm(host){
+    const form=el("form","panel controls"), plot=el("figure","panel vector-panel"), display=el("canvas","vector-canvas");
+    const chartHost=el("div","chart-grid"), status=el("p","status"), grid=el("div","method-grid"), caption=el("figcaption");
+    display.setAttribute("role","img");display.setAttribute("aria-label","Six inverter vectors, active sector, and averaged voltage command");
+    status.setAttribute("role","status");
+    caption.textContent="Vector radius is normalized to the DC-link voltage. The dashed circle marks the radial linear limit.";
+    const draw=V.spaceVector(display);
+    form.innerHTML='<h3>SVM settings</h3><div class="control-grid"></div><button class="btn" data-action="run" type="submit">Update switching period</button>';
+    const fields=[num("angle","Vector angle (°)",0,360,1),num("index","Requested index d",0,1.4,.001),
+      num("bus","DC-link voltage (V)",350,1400,.1),opts("ratio","Carrier ratio",[[30,"30 · 1.8 kHz"],[50,"50 · 3.0 kHz"]])];
+    fields.forEach(f=>form.querySelector(".control-grid").append(field(f,"svm")));
+    Object.entries({angle:20,index:.875,bus:910.8,ratio:30}).forEach(([k,v])=>form.elements[k].value=v);
+    plot.append(display,caption);grid.append(form,plot);host.append(grid,status,chartHost);
+    let charts=[];
+    function update(){
+      if(!form.reportValidity())return;
+      const v=Object.fromEntries(new FormData(form));
+      const pwm=P.svmPeriod({degrees:Number(v.angle),index:Number(v.index),bus:Number(v.bus),ratio:Number(v.ratio)});
+      draw(pwm);
+      updateStatus(status,"Sector "+(pwm.sector+1)+" · T₁ "+fmt(pwm.t1,1)+" µs · T₂ "+fmt(pwm.t2,1)+" µs · T₀ "+fmt(pwm.t0,1)+
+        " µs · Applied phase peak "+fmt(pwm.phasePeak,1)+" V"+(pwm.limited?" · Command limited to the linear range.":"."));
+      charts.forEach(c=>c.dispose());chartHost.replaceChildren();
+      const values=pwm.segments.filter(x=>x.end>x.start).flatMap(segment=>[segment.start,segment.end].map(t=>({
+        t,va:segment.va,vb:segment.vb,vc:segment.vc,ga:4+segment.gates[0],gb:2+segment.gates[1],gc:segment.gates[2]
+      })));
+      const add=(title,yLabel,series,caption,yRange)=>V.chart(chartHost,{title,yLabel,xLabel:"Time within PWM period (µs)",
+        xRange:[0,pwm.period],series,caption,yRange});
+      charts=[
+        add("Inverter gate sequence","Leg state (offset)",[series("A",values,"ga",C.orange),series("B",values,"gb",C.teal),series("C",values,"gc",C.blue)],
+        "Traces are vertically offset. The lower state for each leg is 0 and the upper state is 1.",[-.3,5.4]),
+        add("Switched phase voltages","Voltage (V)",[series("Phase A",values,"va",C.orange),series("Phase B",values,"vb",C.teal),series("Phase C",values,"vc",C.blue)],
+        "Phase-to-neutral voltages after subtracting the mean of the three pole voltages.")
+      ];
+    }
+    form.onsubmit=e=>{e.preventDefault();update();};form.onchange=update;update();
+  }
+  function mountIfocCommands(host){
+    const form=el("form","panel controls drive-controls"), output=el("p","status");
+    output.setAttribute("role","status");
+    form.innerHTML='<div class="control-grid"></div><button class="btn" data-action="run" type="submit">Compute current commands</button>';
+    const fields=[num("torque","Torque reference (N·m)",-250,250,1),num("flux","Rotor flux reference (Wb)",.3,1.1,.000001),
+      num("estimate","Estimated / actual rotor R (%)",50,180,1)];
+    fields.forEach(f=>form.querySelector(".control-grid").append(field(f,"ifoc")));
+    Object.entries({torque:150,flux:.946711,estimate:100}).forEach(([k,v])=>form.elements[k].value=v);
+    host.append(form,output);
+    function update(){
+      if(!form.reportValidity())return;
+      const {torque,flux,estimate}=Object.fromEntries(new FormData(form));
+      const x=P.ifocCommands(Number(torque),Number(flux),Number(estimate)/100);
+      updateStatus(output,"i_d* = "+fmt(x.id,2)+" A · i_q* = "+fmt(x.iq,2)+" A · Electrical slip = "+fmt(x.slip,2)+" rad/s · Estimated τ_r = "+fmt(x.tau,4)+" s");
+    }
+    form.onsubmit=e=>{e.preventDefault();update();};form.onchange=update;update();
+  }
+  function mountDriveTrace(host){
+    const cases=window.DRIVE_TRACES;
+    const form=el("form","panel controls trace-controls"), charts=el("div","chart-grid");
+    const signals={
+      speed:["Rotor speed","Speed (rad/s)","Commands start at 0 s and change at 3 s."],
+      current:["Phase A current peak","Current (A)","The peak magnitude within each 15 ms bin preserves short transient peaks."],
+      torque:["Electromagnetic torque","Torque (N·m)","The traces show the measured torque for the same compressor load."],
+      dc:["Filtered DC current","Current (A)","The original Simulink traces include filtering on the DC side."]
+    };
+    form.append(field(opts("signal","Recorded signal",Object.entries(signals).map(([k,v])=>[k,v[0]])),"drive-trace"));
+    host.append(form,charts);
+    let chart;
+    function draw(){
+      const key=form.elements.signal.value, [title,yLabel,caption]=signals[key];
+      const samples=(x,k)=>x.time.map((t,i)=>({t,value:x[k][i]}));
+      const curves=[series("Unrestricted command",samples(cases.unrestricted,key),"value",C.blue),
+        series("50 rad/s² slew limit",samples(cases.limited,key),"value",C.teal,"t",true)];
+      if(key==="speed")curves.push(series("Applied ramp command",samples(cases.limited,"command"),"value",C.gray,"t",true));
+      chart?.dispose();charts.replaceChildren();
+      chart=V.chart(charts,{title,xLabel:"Time (s)",yLabel,caption,wide:true,series:curves,markers:[{x:3,label:"Speed step"}]});
+    }
+    form.onsubmit=e=>e.preventDefault();form.onchange=draw;draw();
   }
   function mountNumerical(host){
     const form=el("form","panel controls"), chart=el("div","chart-grid"), grid=el("div","method-grid"), status=el("p","status"), table=el("div","table-wrap");
@@ -427,6 +510,9 @@
   }
   document.querySelectorAll("[data-machine]").forEach(node=>mountMachine(node,node.dataset.machine));
   document.querySelectorAll("[data-drive]").forEach(mountDrive);
+  document.querySelectorAll("[data-svm]").forEach(mountSvm);
+  document.querySelectorAll("[data-ifoc-commands]").forEach(mountIfocCommands);
+  document.querySelectorAll("[data-drive-trace]").forEach(mountDriveTrace);
   document.querySelectorAll("[data-numerical]").forEach(mountNumerical);
   document.querySelectorAll("[data-fit]").forEach(mountFit);
 })();

@@ -15,10 +15,113 @@
 <script defer src="assets/reference-traces.js"></script>
 <script defer src="assets/lecture-equations.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/drive-traces.js"></script>
 <script defer src="assets/labs.js"></script>
 </head>
 <body data-page="drives">
-<div class="shell"><main id="main"><header class="intro"><h1>Machine drives</h1><p class="lead">Comparison of scalar V/Hz and indirect field-oriented control for a compressor drive.</p></header><nav class="local-nav" aria-label="On this page"><a href="#drive-lab">Drive comparison</a><a href="#derivation">Controller logic</a><a href="#subsystems">Original Simulink models</a></nav><section id="drive-lab" class="labbox" aria-label="Induction drive comparison" data-drive></section><div class="article"><section id="derivation"><h2>Control Principles</h2>
-<p>Scalar V/Hz approximately maintains flux below the inverter voltage limit. Low-frequency compensation offsets the stator resistance drop. Compressor torque increases approximately with the square of speed.</p><div class="eq-block" data-tex="V^\star \propto f^\star,\qquad T_L=T_b[0.2+0.8(\omega_m/\omega_{\rm sync,m})^2]"></div><p>Indirect field-oriented control aligns the frame with estimated rotor flux. The d-axis command regulates flux, and q-axis current regulates torque. Estimated slip is added to electrical rotor speed.</p><div class="eq-block" data-tex="\omega_{\rm sl}^\star=\frac{R&#x27;_r}{L&#x27;_r}\frac{i_q^\star}{i_d^\star},\qquad \dot\theta^\star=p\omega_m+\omega_{\rm sl}^\star"></div><p>A lower DC-link voltage limits the voltage vector. Rotor-resistance error biases the slip estimate through the rotor time constant. The browser uses an averaged plant and a simplified current regulator.</p><p class="source-note">Modulation <a href="sources.html#ref-converters">[3]</a>, pp. 14–29 and drive control <a href="sources.html#ref-drives">[4]</a>, pp. 2–7, 13–26.</p><details class="lesson-callout"><summary>Effect of reduced DC-link voltage</summary><p>A reduced DC link causes voltage saturation at a lower frequency. Available flux and torque then decrease.</p></details></section><section id="subsystems"><h2>Original Simulink models</h2><details class="panel source-diagram"><summary>Original Simulink diagram</summary><img src="assets/diagrams/drive-blocks.png" alt="Indirect field-oriented controller and induction-machine plant." loading="lazy"><p class="source-note">Indirect field-oriented controller and induction-machine plant.</p></details><div data-models="drives"></div></section></div></main></div>
+<div class="shell"><main id="main" class="drive-lesson">
+  <header class="intro">
+    <h1>How Motor Drives Work</h1>
+    <p class="lead">Follow a speed command through the controller, inverter, induction motor, and compressor load.</p>
+  </header>
+  <nav class="local-nav" aria-label="On this page">
+    <a href="#drive-chain">Signal path</a><a href="#svm">Inverter and PWM</a><a href="#derivation">Control modes</a>
+    <a href="#drive-lab">Drive comparison</a><a href="#drive-traces">Simulink results</a><a href="#subsystems">Simulink models</a>
+  </nav>
+
+  <section id="drive-chain">
+    <h2>From Speed Command to Shaft Torque</h2>
+    <ol class="drive-flow" aria-label="Command and power conversion stages">
+      <li><a href="#derivation"><strong>Speed reference</strong><span>Setpoint and slew limit</span></a></li>
+      <li><a href="#derivation"><strong>Controller</strong><span>Voltage or current reference</span></a></li>
+      <li><a href="#svm"><strong>Inverter</strong><span>Gate states and phase voltage</span></a></li>
+      <li><a href="#drive-lab"><strong>Motor and load</strong><span>Flux, torque, and shaft speed</span></a></li>
+    </ol>
+    <div class="article">
+      <p>The controller sets the requested electrical frequency and voltage or current. The inverter uses a DC link to apply switched three-phase voltages. The voltage establishes winding flux, and current interacting with that flux produces torque. A closed-loop drive uses measured speed or current to correct its command.</p>
+      <p>The example uses a four-pole, 460 V, 60 Hz, 50 hp induction motor. The motor and compressor have a combined inertia of 1.331 kg·m². The compressor requires more torque as speed rises. In the load equation, <i>p</i> is the number of pole pairs and <i>ω</i><sub>b</sub> is the 60 Hz electrical base in rad/s.</p>
+      <div class="eq-block" data-tex="J\dot\omega_m=T_e-T_L,\qquad T_L=T_b\left[0.2+0.8\left(\frac{p\omega_m}{\omega_b}\right)^2\right]"></div>
+    </div>
+  </section>
+
+  <section id="svm">
+    <h2>DC Link, Inverter, and Space-Vector PWM</h2>
+    <div class="article">
+      <p>Each inverter leg connects a motor terminal to the positive or negative DC rail. For the balanced three-wire load, phase-to-neutral voltage equals pole voltage minus the mean of the three pole voltages. The 000 and 111 states therefore apply zero differential voltage.</p>
+      <div class="eq-block" data-tex="v_{kn}=V_{\rm dc}\left(S_k-\tfrac13(S_a+S_b+S_c)\right),\qquad S_k\in\{0,1\}"></div>
+      <p>Space-vector modulation (SVM) selects the two active vectors that bracket the request, then chooses their dwell times so their time-weighted average matches it. Zero vectors fill the remaining time. The browser lab holds the request fixed for one carrier period. Change the angle to cross a sector boundary, or raise <i>d</i> above 1.155 to reach the voltage limit.</p>
+      <div class="eq-block" data-tex="\mathbf v^\star T_{\rm sw}=\mathbf V_1 T_1+\mathbf V_2 T_2,\qquad T_0=T_{\rm sw}-T_1-T_2"></div>
+      <div class="eq-block" data-tex="d=\frac{2|\mathbf v^\star|}{V_{\rm dc}},\qquad \widehat V_{\rm ph,max}=\frac{V_{\rm dc}}{\sqrt3},\qquad T_{\rm sw}=\frac{1}{m_f f_b}"></div>
+    </div>
+    <div data-svm aria-label="Space-vector modulation lab"></div>
+    <details class="lesson-callout article"><summary>Choosing the DC voltage and switching rate</summary>
+      <p>At 140% of rated voltage, the 644 V line-to-line RMS target requires 525.8 V phase peak. This gives a minimum DC link of 910.8 V for SVM and 1051.7 V for plain sinusoidal PWM. In the recorded V/Hz runs, raising the switching rate from 1.8 to 3.0 kHz moved the switching sidebands higher and reduced steady phase-current ripple from 13.49 to 8.05 A RMS over 0–9 kHz.</p>
+    </details>
+    <p class="source-note">Voltage-source inverters and SVM <a href="sources.html#ref-converters">[3]</a>, pp. 14–29. Dwell-time derivation in the <a href="equations.html#cv-dwell">equation library</a>.</p>
+  </section>
+
+  <section id="derivation">
+    <h2>Scalar and Field-Oriented Control</h2>
+    <div class="article">
+      <h3>Scalar V/Hz</h3>
+      <p>Frequency sets synchronous speed. Voltage rises with frequency to keep flux approximately constant while voltage headroom is available. Under load, rotor speed falls below synchronous speed so the machine can induce rotor current and produce torque.</p>
+      <div class="eq-block" data-tex="\omega_e^\star=p\omega_m^\star,\qquad v_q^\star=\frac{V_{\rm b,pk}}{\omega_b}\omega_e^\star,\qquad v_d^\star=0"></div>
+      <p>At low speed, stator resistance consumes a larger share of the applied voltage. The compensated controller boosts voltage to offset this drop and uses a model-based slip estimate to raise the commanded electrical frequency. A separate closed-loop version integrates measured speed error within a frequency correction limit.</p>
+      <h3>Indirect field-oriented control</h3>
+      <p>The controller estimates the rotor-flux angle and aligns the rotating <i>d</i> axis with it. The <i>d</i>-axis current establishes rotor flux. With that flux held near its reference, torque is proportional to <i>q</i>-axis current. Slip frequency comes from the estimated rotor time constant.</p>
+      <div class="eq-block" data-tex="i_d^\star=\frac{\lambda_{dr}^\star}{L_m},\qquad i_q^\star=\frac{T_e^\star L_{rr}'}{\frac32 p L_m\lambda_{dr}^\star}"></div>
+      <div class="eq-block" data-tex="\widehat\tau_r=\frac{L_{rr}'}{\widehat R_r'},\qquad \omega_{\rm sl}^\star=\frac{i_q^\star}{\widehat\tau_r i_d^\star},\qquad \dot\theta_e=p\omega_m+\omega_{\rm sl}^\star"></div>
+      <p>Try a negative torque reference to reverse the <i>q</i>-axis current and slip. The rated-flux setting with a 150 N·m command gives about 27.29 A on the <i>d</i> axis, 54.03 A on the <i>q</i> axis, and 12.72 rad/s of electrical slip.</p>
+      <div data-ifoc-commands aria-label="Field-oriented current-reference calculator"></div>
+      <p>Hysteresis current control switches each leg when its phase-current error crosses a band. The voltage-source implementation computes synchronous-frame voltage commands, applies inverse Park, and uses fixed-frequency SVM. With an outer speed PI loop, a bounded torque request limits current demand. Bounding the integral contribution also limits windup during saturation.</p>
+      <div class="eq-block" data-tex="e_\omega=\omega_m^\star-\omega_m,\qquad \dot T_I=K_i e_\omega,\qquad T_e^\star=\operatorname{sat}_{[-T_{\rm lim},T_{\rm lim}]}(K_p e_\omega+T_I)"></div>
+      <p class="source-note">Scalar and field-oriented drive control <a href="sources.html#ref-drives">[4]</a>, pp. 2–7, 13–26.</p>
+    </div>
+  </section>
+
+  <section id="drive-lab">
+    <h2>Drive Comparison Lab</h2>
+    <p class="drive-lead">Both controllers use the same averaged induction-machine model. Reduce the DC-link voltage to observe saturation, or change the rotor-resistance estimate and inspect the <i>q</i>-axis rotor flux. Switching waveforms are available in the <a href="#svm">PWM lab</a>.</p>
+    <div data-drive aria-label="Induction drive comparison"></div>
+  </section>
+
+  <section id="drive-traces">
+    <h2>Recorded Simulink Results</h2>
+    <p class="drive-lead">Compare the recorded unrestricted speed command with the 50 rad/s² slew limit for the switched V/Hz compressor drive. Both runs command 100 rad/s at startup and 200 rad/s at 3 s.</p>
+    <div data-drive-trace aria-label="Recorded V/Hz comparison plots"></div>
+    <div class="article">
+      <p>The slew limit reduced peak phase-A current from 491.83 to 89.23 A at startup and from 534.30 to 128.16 A after the speed step. Settling after the step increased from 0.258 to 1.975 s. The loaded steady speeds were nearly the same.</p>
+      <details class="lesson-callout"><summary>Speed-loop windup in the recorded IFOC case</summary>
+        <p>For the 100 rad/s command with the same PI gains and a ±237.6 N·m torque limit, bounding the integrator yielded 1.01 rad/s overshoot. With the integrator bound removed, the overshoot rose to 63.69 rad/s as integral torque continued to build during saturation.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="subsystems">
+    <h2>Simulink Implementation</h2>
+    <div class="article">
+      <div data-steps>
+        <div class="segment" aria-label="Drive subsystem selector">
+          <button type="button" aria-pressed="false" data-step="0">Command path</button>
+          <button type="button" aria-pressed="false" data-step="1">PWM and bridge</button>
+          <button type="button" aria-pressed="false" data-step="2">Current and speed loops</button>
+        </div>
+        <div class="panel panel-pad" data-step-content="0" hidden>
+          <p>The slew limiter feeds the compensated frequency calculation. A first-order filter on the voltage command breaks the algebraic loop between the voltage and slip compensation blocks.</p>
+        </div>
+        <div class="panel panel-pad" data-step-content="1" hidden>
+          <p>The PWM trigger samples the requested vector at the start of each carrier period. The dwell-time blocks and gate decoder hold the calculated sequence for that period. The bridge converts these gate signals into phase and DC-link quantities.</p>
+        </div>
+        <div class="panel panel-pad" data-step-content="2" hidden>
+          <p>The speed PI supplies a limited torque reference. The IFOC reference generator maps torque and flux commands to synchronous-frame currents and integrates the sum of measured rotor electrical speed and estimated slip.</p>
+        </div>
+      </div>
+      <details class="panel source-diagram"><summary>Compensated scalar controller</summary><img src="assets/diagrams/vhz-compensation.png" alt="Simulink scalar controller with speed slew limiting and stator resistance and slip compensation." loading="lazy"></details>
+      <details class="panel source-diagram"><summary>Space-vector modulation and timing</summary><img src="assets/diagrams/svm-timing.png" alt="Simulink space-vector modulator with sector selection and triggered dwell-time calculation." loading="lazy"></details>
+      <details class="panel source-diagram"><summary>Field-oriented drive and motor model</summary><img src="assets/diagrams/drive-blocks.png" alt="Indirect field-oriented controller, inverter, and induction-machine plant." loading="lazy"></details>
+      <div data-models="drives"></div>
+    </div>
+  </section>
+</main></div>
 </body>
 </html>

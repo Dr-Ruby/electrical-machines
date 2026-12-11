@@ -15,23 +15,44 @@
 <script defer src="assets/reference-traces.js"></script>
 <script defer src="assets/lecture-equations.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/machine-covers.js"></script>
 </head>
 <body data-page="start">
 <div class="shell"><main id="main"><section class="hero">
-  <img src="assets/photos/sm.jpg" alt="Synchronous generators in the Hoover Dam Nevada powerhouse" fetchpriority="high">
   <div class="hero-copy">
-    
     <h1>Dynamic Modelling of Electrical Machines and Drives</h1>
     <p>Analysis and simulation of induction machines, synchronous machines, and brushless DC drives.</p>
-    <div class="hero-actions"><a class="btn" href="induction.html#machine-lab">Induction simulation</a><a class="btn secondary" href="synchronous.html#machine-lab">Synchronous simulation</a></div>
+    <div class="hero-actions"><a class="btn" href="#machine-simulations">Machine simulations</a><a class="btn secondary" href="drives.html">How motor drives work</a></div>
   </div>
-  <div class="hero-credit"><a href="https://commons.wikimedia.org/wiki/File:Hoover_Dam_generator_hall_NV1.jpg">Hoover Dam · Acroterion</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
+  <div class="hero-graph" role="group" aria-label="Motor drive and three machine cross-sections">
+    <a class="hero-drive" href="drives.html"><span data-inverter-symbol></span>Motor drive</a>
+    <div class="hero-machines">
+      <a href="induction.html#machine-lab"><canvas data-cover="im" aria-hidden="true"></canvas><span>Induction</span></a>
+      <a href="synchronous.html#machine-lab"><canvas data-cover="sm" aria-hidden="true"></canvas><span>Synchronous</span></a>
+      <a href="bldc.html#machine-lab"><canvas data-cover="bldc" aria-hidden="true"></canvas><span>BLDC</span></a>
+    </div>
+  </div>
 </section>
-<div class="section-head"><h2>Machine Simulations</h2></div>
+<div class="section-head" id="machine-simulations"><h2>Machine Simulations</h2></div>
 <div class="entry-grid">
-  <article class="entry-card"><img src="assets/photos/im.jpg" alt="Industrial induction drive at Grimeton"><div class="card-body"><h3><a href="induction.html">Induction machines</a></h3><p>Slip, rotor construction, and transient torque.</p><a class="open-link" href="induction.html#machine-lab">Simulation</a></div></article>
-  <article class="entry-card"><img src="assets/photos/sm.jpg" alt="Synchronous generators at Hoover Dam"><div class="card-body"><h3><a href="synchronous.html">Synchronous machines</a></h3><p>Excitation, rotor angle, and transient stability.</p><a class="open-link" href="synchronous.html#machine-lab">Simulation</a></div></article>
-  <article class="entry-card"><img src="assets/photos/bldc.jpg" alt="Brushless motor mounted on a Quadshot aircraft"><div class="card-body"><h3><a href="bldc.html">BLDC motors</a></h3><p>Hall commutation and switched and averaged models.</p><a class="open-link" href="bldc.html#machine-lab">Simulation</a></div></article>
+  <article class="entry-card" data-cover-controls="im">
+    <canvas class="cover-canvas" data-cover="im" role="img" aria-label="Induction machine stator and rotor cross-section"></canvas>
+    <div class="card-body"><h3>Induction machines</h3><p>Slip, rotor construction, and transient torque.</p>
+      <a class="open-link" href="induction.html#machine-lab">Open induction machine lab</a>
+    </div>
+  </article>
+  <article class="entry-card" data-cover-controls="sm">
+    <canvas class="cover-canvas" data-cover="sm" role="img" aria-label="Synchronous machine stator and field-pole cross-section"></canvas>
+    <div class="card-body"><h3>Synchronous machines</h3><p>Excitation, rotor angle, and transient stability.</p>
+      <a class="open-link" href="synchronous.html#machine-lab">Open synchronous machine lab</a>
+    </div>
+  </article>
+  <article class="entry-card" data-cover-controls="bldc">
+    <canvas class="cover-canvas" data-cover="bldc" role="img" aria-label="Brushless DC motor stator and permanent-magnet rotor cross-section"></canvas>
+    <div class="card-body"><h3>BLDC motors</h3><p>Hall commutation and switched and averaged models.</p>
+      <a class="open-link" href="bldc.html#machine-lab">Open BLDC motor lab</a>
+    </div>
+  </article>
 </div>
 <div class="strip"><div><strong>Transformer Analogy</strong><p>Coupled windings, flux linkage, and speed voltage.</p></div><a class="btn secondary" href="transformer.html">Model Derivation</a></div>
 <div class="section-head"><h2>Model Validation and References</h2></div>

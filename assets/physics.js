@@ -59,6 +59,7 @@
   const smDefaults={poles:2, frequency:60, voltage:1, excitation:2.48, xd:1.8, xq:1.8,
     xdp:.319984, inertia:5.6, torque:.85, clear:.30, geometry:"round"};
   const blDefaults={vdc:45, poles:8, angle:0, load:1.5, conduction:180, form:"switched"};
+  const driveDefaults={voltage:460,rs:.087,rr:.228,xls:.302,xlr:.302,xm:13.08,inertia:1.331};
   function imParameters(config) {
     const p={...imDefaults,...config};
     const pp=p.poles/2, we=TAU*p.frequency;
@@ -86,6 +87,8 @@
   }
   function imRun(config={}, options={}) {
     const p=imParameters(config), n=p.ls.length, m=2*n, drive=options.drive;
+    const reference=options.reference??(t=>(options.target??1)*p.sync*(t<1.6 ? .72+.28*Math.min(t/1.2,1) : 1.20));
+    const vmax=(options.vdc??910.8)/Math.sqrt(3);
     const duration=options.duration??(p.scenario==="reversal"?1.2:p.scenario==="voltage"?5:2.5);
     const steps=Math.ceil(duration/(options.step??.00025)), h=duration/steps;
     const every=Math.max(1,Math.floor(steps/(options.points??2000)));
@@ -97,27 +100,27 @@
       for(let k=1;k<n;k++){y[2*k]=p.lm*iq;y[2*k+1]=p.lm*id;}
       y[m]=p.sync;
     }
-    const loadAt=(t,w)=>drive?(options.load??1)*(39.6+.00445813*w*w)*(t>=.8?1:.45):
+    const loadAt=(t,w)=>drive?(options.load??1)*(39.6+.00445813*w*w)*(options.reference||t>=.8 ? 1 : .45):
       p.scenario==="reversal" ? (t<.1?0:t<.6?p.load:-p.load) :
       p.scenario==="step" ? (t<.8?0:p.load) : p.load;
     const command=(t,x,c)=>{
       const w=x[m], omega=p.pp*w;
       if(!drive)return {we:p.we,vq:p.peak*(p.scenario==="voltage"?(t<3.5?.70:1.05):1),vd:0,iqStar:NaN,idStar:NaN};
-      const level=t<1.6 ? .72+.28*Math.min(t/1.2,1) : 1.20;
-      const req=(options.target??1)*level;
-      const vmax=(options.vdc??910.8)/Math.sqrt(3);
+      const speedRef=reference(t);
       if(drive==="vhz") {
-        const f=Math.max(.07,req);
-        return {we:p.we*f,vq:Math.min(vmax,p.peak*f),vd:0,iqStar:NaN,idStar:NaN};
+        const f=Math.max(0,speedRef/p.sync), wanted=p.peak*f;
+        return {we:p.we*f,vq:Math.min(vmax,wanted),vd:0,voltageRequest:wanted,iqStar:NaN,idStar:NaN};
       }
-      const idStar=28, iqStar=clamp(9*(req*p.sync-w)+x[m+3],-100,100);
-      const we=omega+(p.r[1]/(p.ls[1]+p.lm))*(iqStar/idStar);
+      const idStar=.946711/p.lm, iqStar=clamp(9*(speedRef-w)+x[m+3],-100,100);
+      const estimatedResistance=(options.rotorEstimate??1)*p.r[1];
+      const we=omega+(estimatedResistance/(p.ls[1]+p.lm))*(iqStar/idStar);
       const [iq,id]=c.i[0], kp=2.5;
       let vq=p.rs*iq+we*x[1]+kp*(iqStar-iq);
       let vd=p.rs*id-we*x[0]+kp*(idStar-id);
-      const cap=Math.min(1,vmax/Math.max(1e-8,Math.hypot(vq,vd)));
+      const voltageRequest=Math.hypot(vq,vd);
+      const cap=Math.min(1,vmax/Math.max(1e-8,voltageRequest));
       vq*=cap; vd*=cap;
-      return {we,vq,vd,iqStar,idStar};
+      return {we,vq,vd,voltageRequest,iqStar,idStar};
     };
     if(drive)y.push(0);
     const value=(t,x)=>{
@@ -136,10 +139,10 @@
       }
       out.push((tq-load)/p.inertia,w,k.we);
       if(drive){
-        const level=t<1.6?.72+.28*Math.min(t/1.2,1):1.20;
-        const e=(options.target??1)*level*p.sync-w;
+        const e=reference(t)-w;
         const unclamped=9*e+x[m+3];
-        out.push(drive==="ifoc"&&Math.abs(unclamped)<100?12*e:0);
+        const canIntegrate=Math.abs(unclamped)<100||e*unclamped<0;
+        out.push(drive==="ifoc"&&canIntegrate ? 12*e : 0);
       }
       return out;
     };
@@ -163,7 +166,8 @@
           slip:(k.we-p.pp*w)/Math.max(k.we,1e-8), thetaM,thetaR:p.pp*thetaM,theta,
           fluxAngle:angle(theta-Math.atan2(c.md,c.mq)), flux:Math.hypot(c.mq,c.md),
           va:voltage[0],gate:gates[0],pwm:(gates[0]-neutral)*bus,frequency:k.we/TAU,
-          iqStar:k.iqStar,idStar:k.idStar});
+          iqStar:k.iqStar,idStar:k.idStar,speedRef:drive ? reference(t) : NaN,
+          rotorFluxQ:y[2],rotorFluxD:y[3],voltageRequest:k.voltageRequest,voltagePeak:Math.hypot(k.vq,k.vd)});
       }
       if(j<steps) y=rk4(rate,y,t,h);
       if(!y.every(Number.isFinite))throw Error("The machine state diverged. Restore the preset or use milder settings.");
@@ -288,9 +292,9 @@
     }
     return {lo,hi,stable,unstable};
   }
-  function blRun(config={}){
+  function blRun(config={},options={}){
     const p={...blDefaults,...config}, pp=p.poles/2, R=.25,L=.000375,pm=.0215,J=.00022;
-    const h=1/40000, dur=2.5, advance=p.angle*Math.PI/180;
+    const h=1/40000, dur=options.duration??2.5, advance=p.angle*Math.PI/180;
     let x=[0,0,0,0,0]; // ia, ib, ic, mechanical speed, electrical angle
     const data=[];
     function electrical(x){
@@ -341,6 +345,36 @@
       if(n<dur/h)x=rk4(stateRate,x,t,h);
     }
     return {p,data};
+  }
+  const bridgeStates=[[1,0,0],[1,1,0],[0,1,0],[0,1,1],[0,0,1],[1,0,1],[0,0,0],[1,1,1]];
+  function svmPeriod({degrees,index,bus,ratio}){
+    const wrapped=(degrees%360+360)%360, sectorWidth=Math.PI/3;
+    const sector=Math.floor(wrapped/60), phase=wrapped*Math.PI/180, offset=(wrapped%60)*Math.PI/180;
+    const appliedIndex=Math.min(index,2/Math.sqrt(3)), magnitude=appliedIndex/2;
+    const period=1e6/(ratio*60);
+    const t1=Math.sqrt(3)*period*magnitude*Math.sin(sectorWidth-offset);
+    const t2=Math.sqrt(3)*period*magnitude*Math.sin(offset);
+    const t0=Math.max(0,period-t1-t2);
+    const adjacent=[[sector,t1],[(sector+1)%6,t2]];
+    if(sector%2)adjacent.reverse();
+    const [nearZero,nearOne]=adjacent;
+    const sequence=[[6,t0/4],[nearZero[0],nearZero[1]/2],[nearOne[0],nearOne[1]/2],
+      [7,t0/2],[nearOne[0],nearOne[1]/2],[nearZero[0],nearZero[1]/2],[6,t0/4]];
+    let elapsed=0;
+    const segments=sequence.map(([state,dwell])=>{
+      const start=elapsed;
+      elapsed+=dwell;
+      const gates=bridgeStates[state], neutral=(gates[0]+gates[1]+gates[2])/3;
+      return {start,end:elapsed,gates,va:(gates[0]-neutral)*bus,vb:(gates[1]-neutral)*bus,vc:(gates[2]-neutral)*bus};
+    });
+    return {sector,phase,index:appliedIndex,magnitude,period,t1,t2,t0,segments,
+      limited:appliedIndex<index,phasePeak:magnitude*bus};
+  }
+  function ifocCommands(torque,flux,rotorEstimate){
+    const p=imParameters(driveDefaults), rotorL=p.ls[1]+p.lm;
+    const id=flux/p.lm, iq=torque*rotorL/(1.5*p.pp*p.lm*flux);
+    const tau=rotorL/(p.r[1]*rotorEstimate);
+    return {id,iq,tau,slip:iq/(id*tau)};
   }
   function nearest(data,t){
     if(!data.length)return null;
@@ -397,6 +431,6 @@
     return {modes,lambda,data,truth,steps:accepted,rejected:attempts-accepted,elapsed,diverged:C.abs(y)>1e8,
       rho:C.abs(amplification(method,C.scale(lambda,h0))),ratio:Math.abs(modes[0][0]/modes[1][0])};
   }
-  root.Physics={TAU,BASE,RPM,clamp,angle,range,abc,qd,rms,imDefaults,smDefaults,blDefaults,
-    imParameters,imRun,imCurve,smAnalysis,smEquilibrium,smRun,smBoundary,blRun,nearest,interpolate,imModes,numerical};
+  root.Physics={TAU,BASE,RPM,clamp,angle,range,abc,qd,rms,imDefaults,smDefaults,blDefaults,driveDefaults,
+    imParameters,imRun,imCurve,smAnalysis,smEquilibrium,smRun,smBoundary,blRun,svmPeriod,ifocCommands,nearest,interpolate,imModes,numerical};
 })(globalThis);

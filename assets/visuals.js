@@ -17,6 +17,7 @@
   };
   const svg=(name)=>{
     const paths={home:"M3 10l9-7 9 7v10h-6v-6H9v6H3z", bridge:"M3 12h5m8 0h5M8 5v14m4-14v14m4-14v14", im:"M12 3a9 9 0 1 0 9 9M21 3v6h-6M7 12h10m-5-5v10", sm:"M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0zm4 0h10m-5-5v10", bldc:"M13 2L4 14h7l-1 8 10-12h-7z", drive:"M3 8h18M3 16h18M8 5v6m8 2v6", lab:"M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3m-6 13h8", eq:"M20 4H4l8 8-8 8h16", source:"M5 4h10l4 4v12H5zm10 0v5h4M8 13h8m-8 4h6", search:"M15.5 15.5l4 4M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z", menu:"M4 6h16M4 12h16M4 18h16", brand:"M3 12h3l2-5 4 10 3-8 2 3h4"};
+    paths.inverter="M2 4h20v16H2zM4 12h4V8h4v8h4v-4h4";
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.source)+'"/></svg>';
   };
   const px=(v,v0,v1,x,w)=>x+(v-v0)/(v1-v0)*w;
@@ -49,7 +50,7 @@
       const x0=w<360?51:63,y0=13, gw=Math.max(5,w-x0-13), gh=Math.max(5,h-57);
       area=[x0,y0,gw,gh];
       toX=v=>px(v,a,b,x0,gw);toY=v=>px(v,d,e,y0+gh,-gh);fromX=v=>px(v,x0,x0+gw,a,b-a);
-      ctx.fillStyle="#f9fbfa";ctx.fillRect(x0,y0,gw,gh);
+      ctx.fillStyle="#fff";ctx.fillRect(x0,y0,gw,gh);
       ctx.lineWidth=1;ctx.strokeStyle=colors.line;ctx.fillStyle=colors.muted;ctx.font="11px 'IBM Plex Mono', Consolas, monospace";
       for(let i=0;i<=4;i++){
         const xx=x0+gw*i/4, yy=y0+gh*i/4;
@@ -127,14 +128,17 @@
     draw();
     return {setCursor(x){cursor=x;draw();},dispose(){observer.disconnect();}};
   }
-  function machine(canvas,mode){
+  function machine(canvas,mode,{compact=false}={}){
     let last,settings;
     function render(x,config){
       last=x;settings=config;
       const z=fit(canvas);if(!z||!x)return;
-      const {ctx,w,h}=z, cx=w*.5,cy=h*.52,r=Math.min(w*.36,h*.39);
-      for(let k=0;k<w;k+=24){ctx.strokeStyle="#e0ebe4";ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(k,h);ctx.stroke();}
-      for(let k=0;k<h;k+=24){ctx.beginPath();ctx.moveTo(0,k);ctx.lineTo(w,k);ctx.stroke();}
+      const {ctx,w,h}=z, cx=w*.5,cy=h*(compact ? .5 : .52),r=Math.min(w*(compact ? .42 : .36),h*(compact ? .43 : .39));
+      if(!compact||h>135){
+        ctx.strokeStyle="#edf1f3";
+        for(let k=0;k<w;k+=24){ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(k,h);ctx.stroke();}
+        for(let k=0;k<h;k+=24){ctx.beginPath();ctx.moveTo(0,k);ctx.lineTo(w,k);ctx.stroke();}
+      }
       const point=(rr,a)=>[cx+rr*Math.cos(a),cy-rr*Math.sin(a)];
       const circ=(rr,fill,stroke,line=1)=>{
         ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();}
@@ -149,7 +153,7 @@
         const current=[x.ia,x.ib,x.ic][Math.floor((i%6)/2)]??0;
         const strength=Math.min(1,Math.abs(current)/(mode==="im"?250:mode==="sm"?1.5:25));
         ctx.beginPath();ctx.arc(xx,yy,Math.min(7,r*.067),0,P.TAU);ctx.fillStyle=phase.c;ctx.globalAlpha=.35+.65*strength;ctx.fill();ctx.globalAlpha=1;
-        if(slots<26){ctx.fillStyle="#fff";ctx.font="700 8px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(current<0?"×":"•",xx,yy);}
+        if(slots<26&&r>57){ctx.fillStyle="#fff";ctx.font="700 8px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(current<0?"×":"•",xx,yy);}
       }
       circ(r*.64,"#a8bfba","#416866",1.4);
       if(mode==="im"){
@@ -172,7 +176,7 @@
           const shape=mode==="sm"&&config.geometry==="round"?.25:.33;
           ctx.fillRect(-r*.14,-r*.11,r*shape,r*.22);ctx.restore();
           const [tx,ty]=point(r*.49,a);
-          ctx.font="800 10px 'IBM Plex Mono', Consolas, monospace";ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(i%2?"S":"N",tx,ty);
+          if(r>38){ctx.font="800 10px 'IBM Plex Mono', Consolas, monospace";ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(i%2?"S":"N",tx,ty);}
           if(mode==="sm"){
             for(const d of [-.10,.10]){
               const [dx,dy]=point(r*.59,a+d);ctx.beginPath();ctx.arc(dx,dy,r*.027,0,P.TAU);ctx.fillStyle=colors.damper;
@@ -187,21 +191,58 @@
         ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.setLineDash(dash?[5,4]:[]);
         ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(xx,yy);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(...l1);ctx.lineTo(...l2);ctx.closePath();ctx.fill();
-        const [lx,ly]=point(len+r*.12,a);ctx.font="800 11px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="center";ctx.fillText(label,lx,ly);ctx.restore();
+        if(r>55){const [lx,ly]=point(len+r*.12,a);ctx.font="800 11px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="center";ctx.fillText(label,lx,ly);}
+        ctx.restore();
       }
       const fieldAngle=(x.fluxAngle??x.theta??0)/pp;
       if(mode==="sm")arrow((x.busAngle??0)/pp,r*.90,colors.blue,"Bus",true);
       if(mode!=="im"||x.flux>.03)arrow(fieldAngle,r*.78,colors.teal,mode==="im"?"Flux":mode==="sm"?"Field":"PM");
       if(mode==="im")arrow(theta/pp,r*.60,colors.blue,"Rotor",true);
       circ(r*.062,"#eef8ed","");
-      ctx.fillStyle="#3c5b5d";ctx.font="700 12px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="left";ctx.textBaseline="alphabetic";
-      ctx.fillText("STATOR",13,20);
-      ctx.font="600 11px 'IBM Plex Mono', Consolas, monospace";ctx.fillText("Mechanical cross-section",13,h-11);
+      if(!compact){
+        ctx.fillStyle="#3c5b5d";ctx.font="700 12px 'IBM Plex Mono', Consolas, monospace";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+        ctx.fillText("STATOR",13,20);
+        ctx.font="600 11px 'IBM Plex Mono', Consolas, monospace";ctx.fillText("Mechanical cross-section",13,h-11);
+      }
     }
     const redraw=()=>{if(last&&settings&&canvas.isConnected)render(last,settings);};
     const ob=new ResizeObserver(redraw);ob.observe(canvas);
     document.fonts?.ready.then(redraw);
     return {render,dispose(){ob.disconnect();}};
   }
-  root.Visuals={colors,svg,fmt,chart,machine,reduced};
+  function spaceVector(canvas){
+    let model;
+    function draw(){
+      const fitCanvas=fit(canvas);
+      if(!fitCanvas||!model)return;
+      const {w,h,ctx}=fitCanvas, cx=w/2,cy=h/2,scale=Math.min(w,h)*.58;
+      const point=(radius,theta)=>[cx+scale*radius*Math.cos(theta),cy-scale*radius*Math.sin(theta)];
+      const corners=Array.from({length:6},(_,i)=>point(2/3,i*Math.PI/3));
+      const active=[corners[model.sector],corners[(model.sector+1)%6]];
+      function path(points,color,width,close=false){
+        ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));
+        if(close)ctx.closePath();
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+      }
+      path([[cx-1.3*scale/2,cy],[cx+1.3*scale/2,cy]],colors.line,1);
+      path([[cx,cy-.79*scale],[cx,cy+.79*scale]],colors.line,1);
+      path(corners,"#96a7ac",1.2,true);
+      ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(cx,cy,scale/Math.sqrt(3),0,P.TAU);
+      ctx.strokeStyle="#96a7ac";ctx.stroke();ctx.setLineDash([]);
+      active.forEach((pt,i)=>path([[cx,cy],pt],i===0?colors.orange:colors.blue,2));
+      const command=point(model.magnitude,model.phase);
+      path([[cx,cy],command],colors.teal,2.8);
+      ctx.fillStyle=colors.teal;ctx.beginPath();ctx.arc(...command,4,0,P.TAU);ctx.fill();
+      ctx.textBaseline="middle";ctx.textAlign="center";ctx.font="600 11px 'IBM Plex Mono', Consolas, monospace";
+      corners.forEach((_,i)=>{
+        ctx.fillStyle=i===model.sector?colors.orange:i===(model.sector+1)%6?colors.blue:colors.muted;
+        ctx.fillText("V"+(i+1),...point(.78,i*Math.PI/3));
+      });
+      ctx.fillStyle=colors.muted;ctx.fillText("−d",cx,cy-.76*scale);ctx.fillText("q",cx+.77*scale,cy+13);
+    }
+    new ResizeObserver(draw).observe(canvas);
+    document.fonts?.ready.then(draw);
+    return value=>{model=value;draw();};
+  }
+  root.Visuals={colors,svg,fmt,chart,machine,spaceVector,reduced};
 })(globalThis);
