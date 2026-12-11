@@ -30,7 +30,7 @@ window.COURSE_MODELS = [
     "key": "drives"
   },
   {
-    "title": "BLDC drive models",
+    "title": "Brushless DC drive models",
     "href": "assets/models/bldc-drive-models.zip",
     "details": "The archive contains switched and averaged 180° and 120° conduction models. Switched cases require Specialized Power Systems.",
     "files": 18,

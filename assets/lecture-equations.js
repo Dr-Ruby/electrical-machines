@@ -151,7 +151,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "bldc-voltage",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Round-rotor PM flux and voltage states",
     "tex": "\\begin{aligned}\\lambda_q&=L_si_q,& \\lambda_d&=L_si_d+\\lambda'_m\\\\\\dot\\lambda_q&=v_q-r_si_q-\\omega_r\\lambda_d,&\\dot\\lambda_d&=v_d-r_si_d+\\omega_r\\lambda_q\\end{aligned}",
     "symbols": "λ Wb-turn, current A, voltage V, ω electrical rad/s",
@@ -161,7 +161,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "bldc-torque",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Torque and back EMF coefficients",
     "tex": "T_e=K_Ti_q,\\quad K_T=\\tfrac32p\\lambda'_m,\\quad K_E=p\\lambda'_m",
     "symbols": "p pole pairs, Kₜ N·m/A, Kₑ V·s/rad",
@@ -601,7 +601,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-phase-emf",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "PM phase-domain voltage and back EMF",
     "tex": "\\mathbf v_s=r_s\\mathbf i_s+\\dot{\\boldsymbol\\lambda}_s,\\quad\\boldsymbol\\lambda_s=\\mathbf L_s(\\theta_r)\\mathbf i_s+\\boldsymbol\\lambda_{\\mathrm{PM}}(\\theta_r),\\quad\\mathbf e_{\\mathrm{PM}}=\\omega_r\\frac{\\partial\\boldsymbol\\lambda_{\\mathrm{PM}}}{\\partial\\theta_r}",
     "symbols": "θr electrical radians, λ Wb-turn, back EMF V",
@@ -611,7 +611,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-hall-logic",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Hall commutation and electrical sectors",
     "tex": "H_k=\\mathbf 1_{\\{\\cos(\\theta_r+\\varphi_v+\\alpha_k)\\ge0\\}},\\qquad \\Delta\\theta_{\\mathrm{sector}}=\\pi/3",
     "symbols": "H Hall command, φv advance in electrical rad",
@@ -621,7 +621,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-avg-180",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Average model for 180° commutation",
     "tex": "V=2D V_{\\mathrm{dc}}/\\pi,\\qquad v_q=V\\cos\\varphi_v,\\qquad v_d=-V\\sin\\varphi_v",
     "symbols": "V fundamental phase peak V, D ideal applied duty",
@@ -631,7 +631,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-two-conducting",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Ideal 120° conducting phase pair",
     "tex": "i_u=i,\\quad i_v=-i,\\quad i_w=0,\\qquad p_{\\mathrm{em}}=(e_u-e_v)i,\\quad T_e=p_{\\mathrm{em}}/\\omega_m",
     "symbols": "u,v conducting phases, w open phase",
@@ -641,7 +641,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-shaft-friction",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Coulomb-friction smoothing",
     "tex": "J\\dot\\omega_m=T_e-T_L-T_f\\,\\operatorname{sat}(\\omega_m/\\omega_f,-1,1),\\qquad \\dot\\theta_r=p\\omega_m",
     "symbols": "J kg·m², Tₑ/TL/Tf N·m, ωf rad/s",
@@ -651,8 +651,8 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-ss-torque",
-    "topic": "BLDC",
-    "title": "Steady-state BLDC torque–speed law",
+    "topic": "Brushless DC",
+    "title": "Steady-state brushless DC torque–speed law",
     "tex": "T_e=K_T\\frac{r_s(v_q-\\omega_r\\lambda'_m)-\\omega_rL_sv_d}{r_s^2+(\\omega_rL_s)^2}",
     "symbols": "r Ω, ω electrical rad/s, voltage V",
     "meaning": "Round-rotor fundamental model with the qd current derivatives set to zero and fixed applied voltage.",
@@ -661,7 +661,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-mtpv",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Maximum torque per voltage angle",
     "tex": "\\varphi_{v,\\mathrm{MTPV}}=\\tan^{-1}\\!\\left(\\frac{\\omega_r L_s}{r_s}\\right)",
     "symbols": "φ voltage advance, ωr electrical rad/s",
@@ -671,7 +671,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-mtpa",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Maximum torque per ampere for round rotor",
     "tex": "i_d=0,\\quad v_q=r_si_q+\\omega_r\\lambda'_m,\\quad v_d=-\\omega_rL_qi_q,\\quad \\varphi_v=\\operatorname{atan2}(-v_d,v_q)",
     "symbols": "i A, ω electrical rad/s, φ electrical radians",
@@ -681,7 +681,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-lin-tf",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Small-signal voltage-to-torque transfer",
     "tex": "\\Delta\\dot x=A\\Delta x+B\\Delta V_{\\mathrm{dc}},\\quad H(s)=C(sI-A)^{-1}B+D",
     "symbols": "A Jacobian, H incremental N·m/V",
@@ -881,7 +881,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-pm-harmonics",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "PM flux harmonics and back EMF",
     "tex": "\\lambda_{m,k}=\\lambda'_m\\sum_{n=1,3,5,\\ldots}M_n\\sin[n(\\theta_r+\\alpha_k)],\\quad e_{m,k}=\\omega_r\\lambda'_m\\sum_{n=1,3,5,\\ldots}nM_n\\cos[n(\\theta_r+\\alpha_k)]",
     "symbols": "k phase index, Mₙ normalized flux harmonics, α phase offsets",
@@ -891,7 +891,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-saliency-L",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Salient PM-machine inductance in phase form",
     "tex": "L_{s,kj}=L_{\\ell s}\\delta_{kj}+L_A\\cos(\\alpha_k-\\alpha_j)-L_B\\cos(2\\theta_r+\\alpha_k+\\alpha_j),\\qquad\nL_{mq}=\\tfrac32(L_A-L_B),\\quad L_{md}=\\tfrac32(L_A+L_B)",
     "symbols": "δkj is the Kronecker delta, Lᴀ average mutual magnitude basis, Lʙ saliency term",
@@ -901,7 +901,7 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-pm-torque-power",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Phase-domain PM torque from EMF",
     "tex": "T_{\\mathrm{PM}}=\\frac{\\mathbf i_{abc}^{\\mathsf T}\\mathbf e_{abc}}{\\omega_m}\n=\\frac{p}{\\omega_r}\\mathbf i_{abc}^{\\mathsf T}\\mathbf e_{abc}\n=p\\,\\mathbf i_{abc}^{\\mathsf T}\\frac{\\partial\\boldsymbol\\lambda_{\\mathrm{PM}}}{\\partial\\theta_r}",
     "symbols": "ωm mechanical and ωr electrical rad/s, p pole pairs",
@@ -911,17 +911,17 @@ window.LECTURE_EQUATIONS = [
   },
   {
     "id": "dc-pmdc-equivalent",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Brushed PMDC comparison law",
     "tex": "T_{e,\\mathrm{PMDC}}=\\frac{k_v}{r_a}(V_a-\\omega_m k_v)",
     "symbols": "rₐ armature resistance Ω, kᵥ V·s/rad and N·m/A in SI, Vₐ volts",
-    "meaning": "The ideal linear PMDC law is a comparison model for BLDC operation. The BLDC effective resistance and flux coupling can vary with speed.",
+    "meaning": "The ideal linear PMDC law is a comparison model for brushless DC operation. Effective resistance and flux coupling in a brushless DC motor can vary with speed.",
     "source": "Module 8 slide 32, p. 17",
     "lesson": "bldc.html"
   },
   {
     "id": "dc-bldc-2phase-voltage",
-    "topic": "BLDC",
+    "topic": "Brushless DC",
     "title": "Conducting-pair current equation",
     "tex": "v_u-v_v=2r_s i+2L_s\\dot i+(e_u-e_v)",
     "symbols": "i phase-pair current A, rₛ Ω, Lₛ balanced machine axis inductance H",

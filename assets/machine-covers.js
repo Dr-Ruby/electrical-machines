@@ -13,7 +13,7 @@
       run:config=>P.smRun({...config,xq:config.geometry==="salient" ? 1.1 : P.smDefaults.xq},{duration:1.8}).data
     },
     bldc:{
-      label:"BLDC motor", defaults:P.blDefaults, field:"conduction", control:"Conduction",
+      label:"Brushless DC motor", defaults:P.blDefaults, field:"conduction", control:"Conduction",
       variants:[[180,"180°"],[120,"120°"]],
       run:config=>P.blRun({...config,conduction:Number(config.conduction)},{duration:1.2}).data
     }

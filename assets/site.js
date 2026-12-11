@@ -7,7 +7,7 @@
     ["bridge","transformer.html","Transformer Analogy","bridge","Coupled windings, turns ratio, leakage, Park transform"],
     ["im","induction.html","Induction Machines","im","Squirrel cage, wound rotor, slip, saturation, double cage"],
     ["sm","synchronous.html","Synchronous Machines","sm","Damper, rotor angle, generator, SSTAC, ATTAC, fault"],
-    ["bldc","bldc.html","BLDC Motors","bldc","Hall, brushless, commutation, trapezoid, 180° and 120°"],
+    ["bldc","bldc.html","Brushless DC Motors","bldc","Hall, brushless, commutation, trapezoid, 180° and 120°"],
     ["drives","drives.html","Machine Drives","inverter","V/Hz, IFOC, inverter, space-vector PWM, slip compensation, slew rate, current regulation, Simulink traces"],
     ["labs","labs.html","Advanced Labs","lab","Parameter identification, rotor resistance, solver, stiffness, eigenvalues"],
     ["equations","equations.html","Equation Library","eq","Lecture equations and model variables"],
