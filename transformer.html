@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline guide to electrical machines, drives, and dynamic simulation.">
+<title>Transformer to Machine · Machine Dynamics</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/physics.js"></script>
+<script defer src="assets/visuals.js"></script>
+<script defer src="assets/photo-credits.js"></script>
+<script defer src="assets/model-downloads.js"></script>
+<script defer src="assets/reference-traces.js"></script>
+<script defer src="assets/lecture-equations.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="bridge">
+<div class="shell"><main id="main"><header class="intro"><h1>Transformer and Rotating-Machine Models</h1><p class="lead">Coupled-winding equations extend to rotating machines through position-dependent mutual inductance, speed voltage, and shaft dynamics.</p></header><nav class="local-nav" aria-label="On this page"><a href="#coupled">Coupled windings</a><a href="#frames">Reference frames</a><a href="#blocks">Simulation structure</a></nav><div class="article"><section id="coupled"><h2>Coupled-Winding Model</h2>
+<p>Magnetizing flux links both windings. Leakage flux primarily links its own winding. Secondary quantities are referred to the primary using the turns ratio, with signs set by the dot convention.</p><div class="eq-block" data-tex="a=\frac{N_1}{N_2},\quad v&#x27;_2=a v_2,\quad i&#x27;_2=i_2/a,\quad Z&#x27;_2=a^2Z_2"></div><div class="eq-block" data-tex="\boldsymbol v=\boldsymbol R\boldsymbol i+\frac{d\boldsymbol\lambda}{dt},\qquad \boldsymbol\lambda=\boldsymbol L\boldsymbol i"></div><p>Secondary loading determines reflected impedance. Induction rotor resistance dissipates part of the air-gap power. Synchronous field and damper windings share the corresponding axis flux paths.</p><p class="source-note">Coupled-circuit derivation <a href="sources.html#ref-induction">[1]</a>, pp. 7–9.</p></section>
+<section id="frames"><h2>Position Dependence and Reference Frames</h2><p>The stator–rotor mutual inductance depends on electrical rotor angle. Electromagnetic torque follows from the angle derivative of magnetic co-energy.</p><div class="eq-block" data-tex="\theta_r=p\,\theta_m,\quad p=P/2,\qquad T_e=p\,\boldsymbol i_s^{\mathsf T}\frac{\partial\boldsymbol L_{sr}}{\partial\theta_r}\boldsymbol i_r"></div><p>The qd transformation yields fixed-axis inductance relations and speed-voltage terms. The synchronous-machine rotor frame aligns with the field and damper axes.</p><div class="eq-block" data-tex="\dot\lambda_q=v_q-Ri_q-\omega_k\lambda_d,\qquad \dot\lambda_d=v_d-Ri_d+\omega_k\lambda_q"></div><p>In the stationary stator frame, ωₖ = 0. Rotor speed-voltage terms depend on ωₖ − ωᵣ. Reconstructed phase currents and torque are frame invariant.</p><p class="source-note">Reference frames <a href="sources.html#ref-induction">[1]</a>, pp. 10–15 and <a href="sources.html#ref-synchronous">[2]</a>, pp. 10–11, 22–29.</p></section>
+<section id="blocks"><h2>Simulation Structure</h2><div data-steps><div class="segment" aria-label="Model subsystem selector"><button type="button" aria-pressed="false" data-step="0">Windings</button><button type="button" aria-pressed="false" data-step="1">Current recovery</button><button type="button" aria-pressed="false" data-step="2">Torque to shaft</button><button type="button" aria-pressed="false" data-step="3">Model check</button></div><div class="panel panel-pad" data-step-content="0" hidden><h3>Windings</h3><p>Integration of the winding voltage balance yields flux linkages.</p><div class="eq-block" data-tex="\dot{\boldsymbol\lambda}=\boldsymbol v-\boldsymbol R\boldsymbol i"></div></div><div class="panel panel-pad" data-step-content="1" hidden><h3>Current recovery</h3><p>Winding currents follow from the flux vector and inductance matrix.</p><div class="eq-block" data-tex="\boldsymbol i=\boldsymbol L(\theta_r)^{-1}\boldsymbol\lambda"></div></div><div class="panel panel-pad" data-step-content="2" hidden><h3>Torque to shaft</h3><p>Electromagnetic torque enters the shaft balance. Rotor speed and angle feed back into the electrical equations.</p><div class="eq-block" data-tex="J\dot\omega_m=T_{\rm net},\qquad \dot\theta_r=p\omega_m"></div></div><div class="panel panel-pad" data-step-content="3" hidden><h3>Model check</h3><p>Phase-domain and qd models yield equivalent physical quantities when transformation and scaling conventions agree.</p><p><a href="induction.html#machine-lab">Induction simulation</a></p></div></div><details class="lesson-callout"><summary>Rotor current at synchronism</summary><p>At zero slip, fundamental induced rotor voltage, rotor current, and torque vanish at steady state. Stator magnetizing current persists.</p></details></section></div></main></div>
+</body>
+</html>

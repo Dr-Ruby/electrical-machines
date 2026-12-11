@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline guide to electrical machines, drives, and dynamic simulation.">
+<title>References and Validation · Machine Dynamics</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/physics.js"></script>
+<script defer src="assets/visuals.js"></script>
+<script defer src="assets/photo-credits.js"></script>
+<script defer src="assets/model-downloads.js"></script>
+<script defer src="assets/reference-traces.js"></script>
+<script defer src="assets/lecture-equations.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="sources">
+<div class="shell"><main id="main"><header class="intro"><h1>References and Validation</h1><p class="lead">Lecture references, numerical validation, and original Simulink models.</p></header><nav class="local-nav" aria-label="On this page"><a href="#launch">Offline launch</a><a href="#references">References</a><a href="#verification">Validation</a><a href="#models">Model downloads</a><a href="#credits">Photo credits</a></nav><div class="article"><section id="launch"><h2>Offline Access</h2><p>Open <a href="index.html">index.html</a> in Edge. Keep the HTML files and assets folder together.</p></section>
+<section id="references"><h2>References</h2><ol class="reference-list">
+<li id="ref-induction">J. Jatskevich, <cite>Symmetrical Induction Machines</cite>, Module 4, lecture slides, University of British Columbia, Fall 2026.</li>
+<li id="ref-synchronous">J. Jatskevich, <cite>Synchronous Machines</cite>, Module 5, lecture slides, University of British Columbia, Fall 2026.</li>
+<li id="ref-converters">J. Jatskevich, <cite>Power-Electronic Converters for AC Machine Drives</cite>, Module 6, lecture slides, University of British Columbia, Fall 2026.</li>
+<li id="ref-drives">J. Jatskevich, <cite>Induction Machine Drives</cite>, Module 7, lecture slides, University of British Columbia, Fall 2026.</li>
+<li id="ref-bldc">J. Jatskevich, <cite>Brushless DC Motor Drives</cite>, Module 8, lecture slides, University of British Columbia, Fall 2026.</li>
+<li id="ref-ode">MathWorks, <a href="https://www.mathworks.com/help/matlab/math/choose-an-ode-solver.html"><cite>Choose an ODE Solver</cite></a>, MATLAB documentation.</li>
+</ol><p class="source-note">Page numbers refer to the supplied lecture PDFs.</p></section>
+<section id="verification"><h2>Validation of the browser models</h2><div data-verification></div>
+<p>Browser responses are interpolated to the recorded Simulink sample times. The machine labs use fixed-step RK4. Discrepancies reflect solver settings, event timing, and initial-state precision.</p>
+<p>The induction model solves tabulated saturation algebraically. The switched 120° BLDC model assumes ideal phase transfer, and the induction-drive model is averaged. The equation index covers core and supplementary lecture expressions.</p></section>
+<section id="models"><h2>Original Simulink downloads</h2><p>Each archive contains the model, supporting scripts, and release requirements.</p><div data-models=""></div></section>
+<section id="credits"><h2>Real-world photographs</h2><div class="columns"><figure class="panel feature-photo" data-photo="im"></figure><figure class="panel feature-photo" data-photo="sm"></figure><figure class="panel feature-photo" data-photo="bldc"></figure></div><p class="source-note">Photographs are resized from the credited originals. Equations use KaTeX. Typography uses <a href="https://github.com/IBM/plex">IBM Plex Mono</a>.</p></section></div></main></div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline guide to electrical machines, drives, and dynamic simulation.">
+<title>Drives · Machine Dynamics</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/physics.js"></script>
+<script defer src="assets/visuals.js"></script>
+<script defer src="assets/photo-credits.js"></script>
+<script defer src="assets/model-downloads.js"></script>
+<script defer src="assets/reference-traces.js"></script>
+<script defer src="assets/lecture-equations.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/labs.js"></script>
+</head>
+<body data-page="drives">
+<div class="shell"><main id="main"><header class="intro"><h1>Machine drives</h1><p class="lead">Comparison of scalar V/Hz and indirect field-oriented control for a compressor drive.</p></header><nav class="local-nav" aria-label="On this page"><a href="#drive-lab">Drive comparison</a><a href="#derivation">Controller logic</a><a href="#subsystems">Original Simulink models</a></nav><section id="drive-lab" class="labbox" aria-label="Induction drive comparison" data-drive></section><div class="article"><section id="derivation"><h2>Control Principles</h2>
+<p>Scalar V/Hz approximately maintains flux below the inverter voltage limit. Low-frequency compensation offsets the stator resistance drop. Compressor torque increases approximately with the square of speed.</p><div class="eq-block" data-tex="V^\star \propto f^\star,\qquad T_L=T_b[0.2+0.8(\omega_m/\omega_{\rm sync,m})^2]"></div><p>Indirect field-oriented control aligns the frame with estimated rotor flux. The d-axis command regulates flux, and q-axis current regulates torque. Estimated slip is added to electrical rotor speed.</p><div class="eq-block" data-tex="\omega_{\rm sl}^\star=\frac{R&#x27;_r}{L&#x27;_r}\frac{i_q^\star}{i_d^\star},\qquad \dot\theta^\star=p\omega_m+\omega_{\rm sl}^\star"></div><p>A lower DC-link voltage limits the voltage vector. Rotor-resistance error biases the slip estimate through the rotor time constant. The browser uses an averaged plant and a simplified current regulator.</p><p class="source-note">Modulation <a href="sources.html#ref-converters">[3]</a>, pp. 14–29 and drive control <a href="sources.html#ref-drives">[4]</a>, pp. 2–7, 13–26.</p><details class="lesson-callout"><summary>Effect of reduced DC-link voltage</summary><p>A reduced DC link causes voltage saturation at a lower frequency. Available flux and torque then decrease.</p></details></section><section id="subsystems"><h2>Original Simulink models</h2><details class="panel source-diagram"><summary>Original Simulink diagram</summary><img src="assets/diagrams/drive-blocks.png" alt="Indirect field-oriented controller and induction-machine plant." loading="lazy"><p class="source-note">Indirect field-oriented controller and induction-machine plant.</p></details><div data-models="drives"></div></section></div></main></div>
+</body>
+</html>

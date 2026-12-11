@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline guide to electrical machines, drives, and dynamic simulation.">
+<title>BLDC Motors · Machine Dynamics</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/physics.js"></script>
+<script defer src="assets/visuals.js"></script>
+<script defer src="assets/photo-credits.js"></script>
+<script defer src="assets/model-downloads.js"></script>
+<script defer src="assets/reference-traces.js"></script>
+<script defer src="assets/lecture-equations.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/labs.js"></script>
+</head>
+<body data-page="bldc">
+<div class="shell"><main id="main"><header class="intro"><h1>Brushless DC motors</h1><p class="lead">Hall sectors determine inverter conduction. Phase currents and back electromotive force determine torque.</p></header><nav class="local-nav" aria-label="On this page"><a href="#machine-lab">Commutation lab</a><a href="#derivation">Model derivation</a><a href="#blocks">Simulink model</a><a href="#application">Applications</a></nav><section id="machine-lab" class="labbox" aria-label="BLDC motor simulator" data-machine="bldc"></section><div class="article"><section id="derivation"><h2>Rotor Position and Phase Current</h2>
+<p>Electrical angle equals mechanical angle times the pole-pair count. In 180° conduction, phase voltage equals pole voltage minus the floating-neutral potential. The ideal 120° sector model conducts through one phase pair with simplified current transfer.</p><div class="eq-block" data-tex="v_{an}=v_{ag}-\frac{v_{ag}+v_{bg}+v_{cg}}3,\qquad \dot i_a=\frac{v_{an}-R_s i_a-e_a}{L_{ss}}"></div><div class="eq-block" data-tex="e_x=p\omega_m\lambda&#x27;_m\cos(\theta_r+\alpha_x),\qquad T_e=p\lambda&#x27;_m\sum_x i_x\cos(\theta_r+\alpha_x)"></div><p>The torque expression remains defined at zero speed. The 180° average retains the fundamental voltage. The 120° sector average includes speed-dependent back EMF on both axes. Detailed Simulink models resolve switching effects.</p><p class="source-note">Commutation and machine equations <a href="sources.html#ref-bldc">[5]</a>, pp. 6–17.</p><details class="lesson-callout"><summary>Commutation ripple under averaging</summary><p>Averaging removes voltage-step harmonics from current and torque. The mechanical load-step transient remains.</p></details></section><section id="blocks"><h2>Simulink Implementation</h2><div data-steps><div class="segment" aria-label="Model subsystem selector"><button type="button" aria-pressed="false" data-step="0">Hall decoding</button><button type="button" aria-pressed="false" data-step="1">Bridge and neutral</button><button type="button" aria-pressed="false" data-step="2">Flux and shaft</button></div><div class="panel panel-pad" data-step-content="0" hidden><h3>Hall decoding</h3><p>Rotor-angle thresholds select the Hall sector. Commutation advance shifts gate transitions relative to back EMF.</p></div><div class="panel panel-pad" data-step-content="1" hidden><h3>Bridge and neutral</h3><p>The 180° bridge subtracts common-mode voltage. In 120° conduction, the active phase pair and diode paths determine terminal voltages.</p></div><div class="panel panel-pad" data-step-content="2" hidden><h3>Flux and shaft</h3><p>Magnet flux determines back EMF. The shaft balance includes electromagnetic torque, load, and friction.</p></div></div><details class="panel source-diagram"><summary>Original Simulink diagram</summary><img src="assets/diagrams/bldc-blocks.png" alt="180° drive with Hall sensing, a six-switch inverter, and shaft dynamics." loading="lazy"><p class="source-note">180° drive with Hall sensing, a six-switch inverter, and shaft dynamics.</p></details><div data-models="bldc"></div></section><section id="application"><h2>BLDC Applications</h2><figure class="panel feature-photo" data-photo="bldc"></figure><p>BLDC drives are used in aircraft propulsors, fans, and compact pumps. DC-link voltage, inductance, and switching strategy influence ripple.</p></section></div></main></div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline guide to electrical machines, drives, and dynamic simulation.">
+<title>Advanced Labs · Machine Dynamics</title>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/physics.js"></script>
+<script defer src="assets/visuals.js"></script>
+<script defer src="assets/photo-credits.js"></script>
+<script defer src="assets/model-downloads.js"></script>
+<script defer src="assets/reference-traces.js"></script>
+<script defer src="assets/lecture-equations.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/labs.js"></script>
+</head>
+<body data-page="labs">
+<div class="shell"><main id="main"><header class="intro"><h1>Advanced labs</h1><p class="lead">Parameter identification from a recorded transient and numerical integration of electrical machine states.</p></header><nav class="local-nav" aria-label="On this page"><a href="#identification">Parameter identification</a><a href="#solvers">Numerical methods</a></nav><section id="identification"><div class="section-head"><h2>Parameter identification</h2></div><p class="source-note">Recorded Simulink data from a no-load startup.</p><div data-fit></div></section><div class="article"><p>Normalized waveform error is minimized. Similar speed responses can arise from changes in resistance and inertia. Phase-current measurements improve identifiability. A separate load transient provides stronger validation.</p><details class="lesson-callout"><summary>Parameters identifiable from initial current</summary><p>Leakage inductance governs the initial current derivative at zero flux. Inertia primarily affects speed, while rotor resistance changes rotor-current dynamics and torque.</p></details></div><section id="solvers"><div class="section-head"><h2>Numerical methods</h2></div><p class="source-note">Linearized induction-machine electrical model at fixed rotor speed.</p><div data-numerical></div></section><div class="article"><div class="table-wrap"><table><thead><tr><th>Problem class</th><th>MATLAB example</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>Nonstiff</td><td>ode45</td><td>Explicit adaptive Runge–Kutta is a common first choice when fast modes do not dominate step-size restrictions.</td></tr>
+<tr><td>Stiff</td><td>ode15s</td><td>Implicit variable-order solver can advance the slow response without an explicit stability restriction imposed by every fast decaying mode.</td></tr>
+<tr><td>Moderately stiff</td><td>ode23t</td><td>Trapezoidal rule is useful when numerical damping of resolved dynamics is undesirable.</td></tr></tbody></table></div>
+<p>An explicit step outside the stability region can make a decaying physical mode grow numerically. Implicit integration can remain stable while damping a transient. Integration, control sampling, and inverter switching intervals are distinct.</p>
+<p class="source-note">Electrical model <a href="sources.html#ref-induction">[1]</a>, pp. 11–15 and solver selection <a href="sources.html#ref-ode">[6]</a>.</p><details class="lesson-callout"><summary>Comparison of implicit methods</summary><p>Backward Euler strongly damps unresolved modes. The trapezoidal rule can retain alternating numerical components in stiff systems.</p></details></div></main></div>
+</body>
+</html>
